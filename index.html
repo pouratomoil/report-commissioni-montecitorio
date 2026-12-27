@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Report Tecnico — 14 Commissioni Montecitorio</title>
+  <style>
+    :root {
+      --navy: #0b2239;
+      --navy-2: #123354;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #dbe3ec;
+      --green: #147a57;
+      --green-bg: #15805d;
+      --blue: #145374;
+      --red: #7f2d3d;
+      --red-soft: #fef2f2;
+      --red-line: #fecaca;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    /* Top Navy Header + KPI */
+    .topbar {
+      background: linear-gradient(180deg, var(--navy) 0%, #091b2d 100%);
+      color: #fff;
+      padding: 16px 24px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+    .eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9fb3c8;
+      font-weight: 700;
+    }
+    .brand-title {
+      margin: 2px 0 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .meta-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .meta-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-width: 185px;
+    }
+    .meta-box label {
+      display: block;
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+      margin-bottom: 2px;
+    }
+    .meta-box input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .meta-box input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      opacity: 0.85;
+    }
+    .meta-box input::placeholder { color: #94a3b8; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .kpi {
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .kpi.total { background: rgba(255,255,255,0.08); }
+    .kpi.active { background: linear-gradient(135deg, #0f5c43, #177a5a); }
+    .kpi.done { background: linear-gradient(135deg, #134663, #1b638a); }
+    .kpi.anom { background: linear-gradient(135deg, #5b2333, #7a2d42); }
+    .kpi-label { font-size: 0.78rem; color: #e2e8f0; font-weight: 600; }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; margin-top: 2px; line-height: 1.1; }
+    .kpi-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: rgba(255,255,255,0.14);
+      display: grid; place-items: center; font-size: 0.95rem;
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 1380px;
+      margin: 18px auto 48px;
+      padding: 0 24px;
+    }
+
+    .filter-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .filter-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 390px;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 12px 9px 34px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--navy-2); }
+    .search-ico {
+      position: absolute;
+      left: 11px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn-reset {
+      background: var(--red-soft);
+      border-color: var(--red-line);
+      color: #b91c1c;
+    }
+    .btn-report {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+    .pill.anom-pill.active {
+      background: #991b1b;
+      border-color: #991b1b;
+      color: #fff;
+    }
+
+    /* Commission Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .card.has-anom { border-color: #fca5a5; }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .comm-badge {
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .status-chip {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .status-chip.on { background: #dcfce7; color: #166534; }
+    .status-chip.pause { background: #fef3c7; color: #92400e; }
+    .status-chip.done { background: #dbeafe; color: #1e40af; }
+
+    .comm-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      min-height: 44px;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    select.status-select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .times-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .time-col label {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .time-input-group {
+      display: flex;
+      gap: 5px;
+    }
+    .time-input-group input[type="time"] {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .btn-ora {
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 0;
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ora.on { background: #15803d; }
+    .btn-ora.off { background: var(--navy); }
+
+    .dur-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .dur-line strong { color: var(--ink); }
+
+    .check-title {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.77rem;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-item.full {
+      grid-column: 1 / -1;
+    }
+    .check-item input { margin: 0; accent-color: var(--navy); }
+
+    .anom-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .switch {
+      position: relative;
+      width: 38px;
+      height: 20px;
+      display: inline-block;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 14px; height: 14px;
+      left: 3px; top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: #dc2626; }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+
+    textarea.notes {
+      width: 100%;
+      min-height: 66px;
+      resize: vertical;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      outline: none;
+    }
+    textarea.notes:focus { border-color: var(--navy-2); }
+
+    /* Modal Report */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow: auto;
+    }
+    .modal-body pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 1080px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .topbar, .container { padding-left: 14px; padding-right: 14px; }
+      .cards-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .meta-box { flex: 1; min-width: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-icon">🏛️</div>
+          <div>
+            <div class="eyebrow">Camera dei Deputati · Gestione Impianti</div>
+            <h1 class="brand-title">Report Tecnico – 14 Commissioni Montecitorio</h1>
+          </div>
+        </div>
+        <div class="meta-inputs">
+          <div class="meta-box">
+            <label for="serviceDate">Data servizio</label>
+            <input type="date" id="serviceDate" />
+          </div>
+          <div class="meta-box">
+            <label for="operatorInput">Operatore / Turno</label>
+            <input type="text" id="operatorInput" placeholder="Es. M. Rossi - Mattina" />
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi total">
+          <div>
+            <div class="kpi-label">Totale</div>
+            <div class="kpi-val">14</div>
+          </div>
+          <div class="kpi-badge">⊞</div>
+        </div>
+        <div class="kpi active">
+          <div>
+            <div class="kpi-label">Accese / In corso</div>
+            <div class="kpi-val" id="kpiActive">0</div>
+          </div>
+          <div class="kpi-badge">∿</div>
+        </div>
+        <div class="kpi done">
+          <div>
+            <div class="kpi-label">Concluse</div>
+            <div class="kpi-val" id="kpiDone">0</div>
+          </div>
+          <div class="kpi-badge">✓</div>
+        </div>
+        <div class="kpi anom">
+          <div>
+            <div class="kpi-label">Con anomalie</div>
+            <div class="kpi-val" id="kpiAnom">0</div>
+          </div>
+          <div class="kpi-badge">⚠</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filter-panel">
+      <div class="filter-top">
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cerca per numero (es. V) o nome commissione..." />
+        </div>
+        <div class="actions-right">
+          <button type="button" class="btn btn-reset" id="resetBtn">↺ Azzera giornata</button>
+          <button type="button" class="btn btn-report" id="openReportBtn">📄 Genera Report</button>
+        </div>
+      </div>
+      <div class="pills" id="filterPills">
+        <button type="button" class="pill active" data-filter="all">Tutte (14)</button>
+        <button type="button" class="pill" data-filter="spenta">Spente</button>
+        <button type="button" class="pill" data-filter="active">Accese / In pausa</button>
+        <button type="button" class="pill" data-filter="conclusa">Concluse</button>
+        <button type="button" class="pill anom-pill" data-filter="anom">⚠ Anomalie</button>
+      </div>
+    </section>
+
+    <section class="cards-grid" id="cardsGrid"></section>
+  </main>
+
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Riepilogo Giornaliero Commissioni</strong>
+        <button type="button" class="btn" id="closeReportBtn" style="padding:4px 10px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <pre id="reportText"></pre>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="copyReportBtn">Copia testo</button>
+        <button type="button" class="btn" id="csvReportBtn">Scarica CSV</button>
+        <button type="button" class="btn btn-report" onclick="window.print()">Stampa / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "montecitorio_14_ui_v2";
+    const COMMISSIONI = [
+      { id: 1, num: "I Commissione", name: "Affari Costituzionali, della Presidenza del Consiglio e Interni" },
+      { id: 2, num: "II Commissione", name: "Giustizia" },
+      { id: 3, num: "III Commissione", name: "Affari Esteri e Comunitari" },
+      { id: 4, num: "IV Commissione", name: "Difesa" },
+      { id: 5, num: "V Commissione", name: "Bilancio, Tesoro e Programmazione" },
+      { id: 6, num: "VI Commissione", name: "Finanze" },
+      { id: 7, num: "VII Commissione", name: "Cultura, Scienza e Istruzione" },
+      { id: 8, num: "VIII Commissione", name: "Ambiente, Territorio e Lavori Pubblici" },
+      { id: 9, num: "IX Commissione", name: "Trasporti, Poste e Telecomunicazioni" },
+      { id: 10, num: "X Commissione", name: "Attività Produttive, Commercio e Turismo" },
+      { id: 11, num: "XI Commissione", name: "Lavoro Pubblico e Privato" },
+      { id: 12, num: "XII Commissione", name: "Affari Sociali" },
+      { id: 13, num: "XIII Commissione", name: "Agricoltura" },
+      { id: 14, num: "XIV Commissione", name: "Politiche dell'Unione Europea" }
+    ];
+
+    const CHECKS = [
+      { key: "registratori", label: "Accensione / Registratori" },
+      { key: "amxTablet", label: "AMX e tablet collegato" },
+      { key: "telecamere", label: "Telecamere" },
+      { key: "regiaAuto", label: "Regia automatica (AMX)" },
+      { key: "mcr", label: "Chiavetta / Prova discesa MCR", full: true }
+    ];
+
+    const defaultState = () => ({
+      date: new Date().toISOString().split("T")[0],
+      operator: "",
+      items: {}
+    });
+
+    let state = loadState();
+    let activeFilter = "all";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateKPIs();
+    }
+
+    function getItem(id) {
+      if (!state.items[id]) {
+        state.items[id] = {
+          status: "spenta",
+          on: "",
+          off: "",
+          registratori: false,
+          amxTablet: false,
+          telecamere: false,
+          regiaAuto: false,
+          mcr: false,
+          anom: false,
+          note: ""
+        };
+      }
+      return state.items[id];
+    }
+
+    function nowHHMM() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    function calcDuration(on, off) {
+      if (!on || !off) return "--";
+      const [h1, m1] = on.split(":").map(Number);
+      const [h2, m2] = off.split(":").map(Number);
+      let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (diff < 0) diff += 1440;
+      return `${Math.floor(diff / 60)}h ${String(diff % 60).padStart(2, "0")}m`;
+    }
+
+    function updateKPIs() {
+      let active = 0, done = 0, anom = 0;
+      COMMISSIONI.forEach(c => {
+        const it = getItem(c.id);
+        if (it.status === "accesa" || it.status === "pausa") active++;
+        if (it.status === "conclusa") done++;
+        if (it.anom) anom++;
+      });
+      document.getElementById("kpiActive").textContent = active;
+      document.getElementById("kpiDone").textContent = done;
+      document.getElementById("kpiAnom").textContent = anom;
+    }
+
+    function matchesFilter(c, it) {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      if (q) {
+        const hay = `${c.num} ${c.name} ${it.note}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (activeFilter === "spenta") return it.status === "spenta";
+      if (activeFilter === "active") return it.status === "accesa" || it.status === "pausa";
+      if (activeFilter === "conclusa") return it.status === "conclusa";
+      if (activeFilter === "anom") return !!it.anom;
+      return true;
+    }
+
+    function render() {
+      document.getElementById("serviceDate").value = state.date || "";
+      document.getElementById("operatorInput").value = state.operator || "";
+
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = "";
+
+      COMMISSIONI.forEach(c => {
+        const it = getItem(c.id);
+        if (!matchesFilter(c, it)) return;
+
+        const chipClass =
+          it.status === "accesa" ? "on" :
+          it.status === "pausa" ? "pause" :
+          it.status === "conclusa" ? "done" : "";
+
+        const chipLabel =
+          it.status === "accesa" ? "Accesa" :
+          it.status === "pausa" ? "In pausa" :
+          it.status === "conclusa" ? "Conclusa" : "Spenta";
+
+        const card = document.createElement("article");
+        card.className = `card ${it.anom ? "has-anom" : ""}`;
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="comm-badge">${c.num}</span>
+            <span class="status-chip ${chipClass}">• ${chipLabel}</span>
+          </div>
+          <h2 class="comm-name">${c.name}</h2>
+          <select class="status-select" data-id="${c.id}" data-field="status">
+            <option value="spenta" ${it.status === "spenta" ? "selected" : ""}>○ Spenta</option>
+            <option value="accesa" ${it.status === "accesa" ? "selected" : ""}>● Accesa / In corso</option>
+            <option value="pausa" ${it.status === "pausa" ? "selected" : ""}>◐ In pausa</option>
+            <option value="conclusa" ${it.status === "conclusa" ? "selected" : ""}>✓ Conclusa</option>
+          </select>
+
+          <div class="times-row">
+            <div class="time-col">
+              <label>Accensione</label>
+              <div class="time-input-group">
+                <input type="time" data-id="${c.id}" data-field="on" value="${it.on}" />
+                <button type="button" class="btn-ora on" data-id="${c.id}" data-act="ora-on">Ora</button>
+              </div>
+            </div>
+            <div class="time-col">
+              <label>Spegnimento</label>
+              <div class="time-input-group">
+                <input type="time" data-id="${c.id}" data-field="off" value="${it.off}" />
+                <button type="button" class="btn-ora off" data-id="${c.id}" data-act="ora-off">Ora</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dur-line">
+            <span>🕒 Durata totale:</span>
+            <strong>${calcDuration(it.on, it.off)}</strong>
+          </div>
+
+          <div>
+            <div class="check-title">Checklist tecnica impianti</div>
+            <div class="check-grid">
+              ${CHECKS.map(ch => `
+                <label class="check-item ${ch.full ? "full" : ""}">
+                  <input type="checkbox" data-id="${c.id}" data-field="${ch.key}" ${it[ch.key] ? "checked" : ""} />
+                  <span>${ch.label}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="anom-box">
+            <span>⚠ Segnala anomalia</span>
+            <label class="switch">
+              <input type="checkbox" data-id="${c.id}" data-field="anom" ${it.anom ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <textarea class="notes" data-id="${c.id}" data-field="note" placeholder="Note, guasti o esito prova telefonica MCR...">${it.note}</textarea>
+        `;
+        grid.appendChild(card);
+      });
+
+      updateKPIs();
+    }
+
+    document.getElementById("serviceDate").addEventListener("change", e => {
+      state.date = e.target.value;
+      saveState();
+    });
+    document.getElementById("operatorInput").addEventListener("input", e => {
+      state.operator = e.target.value;
+      saveState();
+    });
+    document.getElementById("searchInput").addEventListener("input", render);
+
+    document.getElementById("filterPills").addEventListener("click", e => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll("#filterPills .pill").forEach(p => p.classList.toggle("active", p === btn));
+      render();
+    });
+
+    const gridEl = document.getElementById("cardsGrid");
+    gridEl.addEventListener("change", e => {
+      const id = Number(e.target.dataset.id);
+      const field = e.target.dataset.field;
+      if (!id || !field) return;
+      const it = getItem(id);
+      if (e.target.type === "checkbox") {
+        it[field] = e.target.checked;
+      } else {
+        it[field] = e.target.value;
+      }
+      saveState();
+      render();
+    });
+
+    gridEl.addEventListener("input", e => {
+      const id = Number(e.target.dataset.id);
+      const field = e.target.dataset.field;
+      if (!id || field !== "note") return;
+      getItem(id).note = e.target.value;
+      saveState();
+    });
+
+    gridEl.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const it = getItem(id);
+      if (btn.dataset.act === "ora-on") {
+        it.on = nowHHMM();
+        if (it.status === "spenta") it.status = "accesa";
+      }
+      if (btn.dataset.act === "ora-off") {
+        it.off = nowHHMM();
+        it.status = "conclusa";
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Azzerare tutti i dati della giornata?")) return;
+      state = { date: state.date || new Date().toISOString().split("T")[0], operator: state.operator, items: {} };
+      saveState();
+      render();
+    });
+
+    function buildReportText() {
+      const lines = [
+        "CAMERA DEI DEPUTATI - REPORT TECNICO 14 COMMISSIONI",
+        `Data: ${state.date || "-"} | Operatore/Turno: ${state.operator || "-"}`,
+        "------------------------------------------------------------"
+      ];
+      COMMISSIONI.forEach(c => {
+        const it = getItem(c.id);
+        const checks = CHECKS.filter(ch => it[ch.key]).map(ch => ch.label).join(", ") || "nessun check";
+        lines.push(
+          `${c.num} - ${c.name}\n` +
+          `  Stato: ${it.status.toUpperCase()} | ON: ${it.on || "--:--"} | OFF: ${it.off || "--:--"} | Durata: ${calcDuration(it.on, it.off)}\n` +
+          `  Checklist: ${checks} | Anomalia: ${it.anom ? "SI" : "NO"}\n` +
+          `  Note: ${it.note || "-"}`
+        );
+      });
+      return lines.join("\n");
+    }
+
+    const modal = document.getElementById("reportModal");
+    document.getElementById("openReportBtn").addEventListener("click", () => {
+      document.getElementById("reportText").textContent = buildReportText();
+      modal.classList.add("open");
+    });
+    document.getElementById("closeReportBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+
+    document.getElementById("copyReportBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(buildReportText());
+      alert("Report copiato negli appunti.");
+    });
+
+    document.getElementById("csvReportBtn").addEventListener("click", () => {
+      const headers = [
+        "Commissione", "Nome", "Stato", "Accensione", "Spegnimento", "Durata",
+        "Accensione / Registratori", "AMX e tablet collegato", "Telecamere",
+        "Regia automatica (AMX)", "Chiavetta / Prova discesa MCR", "Anomalia", "Note"
+      ];
+      const rows = COMMISSIONI.map(c => {
+        const it = getItem(c.id);
+        return [
+          c.num, `"${c.name}"`, it.status, it.on, it.off, calcDuration(it.on, it.off),
+          it.registratori ? "OK" : "", it.amxTablet ? "OK" : "", it.telecamere ? "OK" : "",
+          it.regiaAuto ? "OK" : "", it.mcr ? "OK" : "",
+          it.anom ? "SI" : "NO", `"${(it.note || "").replace(/"/g, '""')}"`
+        ].join(";");
+      });
+      const csv = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `report_commissioni_${state.date || "oggi"}.csv`;
+      a.click();
+    });
+
+    render();
+  </script>
+</body>
+</html>
